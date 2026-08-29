@@ -15,7 +15,7 @@ export default async function AboutPage() {
 
   return (
     <div className="container-content max-w-2xl py-24">
-      <SectionHeader eyebrow="About" title="A bit about my journey" />
+      <SectionHeader eyebrow="About" title="A bit about my journey" tight />
       <MarkdownContent
         className="text-sm text-text-secondary"
         content={

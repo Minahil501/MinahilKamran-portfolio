@@ -287,6 +287,7 @@ export function AboutSection({
                 <SectionHeader
                   eyebrow="About"
                   title="A bit about my journey"
+                  tight
                 />
                 {(() => {
                   const bioText =
