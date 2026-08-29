@@ -36,21 +36,21 @@ The frontend hiding `/admin` is **not** security. Every guarantee below is enfor
 
 ## Secrets
 
-- All secrets (`JWT_SECRET_KEY`, `DATABASE_URL`, `CLOUDINARY_API_SECRET`) live in platform env vars (Render/Vercel dashboards) and local `.env` (gitignored) — never committed, never in frontend bundles. `.env.example` documents required keys with placeholder values only. The two copies (dashboard + local `.env`) are updated by hand and can drift — see `docs/DEPLOYMENT.md#redeploying--rotating-a-secret-later`.
-- `JWT_SECRET_KEY` generated with a cryptographically random 64+ character value, rotated by redeploying with a new value (invalidates all sessions, acceptable for a single-admin system if ever needed). It was in fact found still set to its `.env.example` placeholder text at one point during this project's life and rotated — worth a periodic check that it hasn't regressed.
+- All secrets (`JWT_SECRET_KEY`, `DATABASE_URL`, `CLOUDINARY_API_SECRET`) live in platform env vars (Render/Vercel dashboards) and local `.env` (gitignored) — never committed, never in frontend bundles. `.env.example` documents required keys with placeholder values only. The dashboard and local `.env` copies are updated by hand and can drift out of sync — see `docs/DEPLOYMENT.md`.
+- `JWT_SECRET_KEY` is a cryptographically random 64+ character value, rotated by redeploying with a new value (invalidates all sessions — acceptable for a single-admin system). Never leave it set to the `.env.example` placeholder text.
 
 ## Transport & headers
 
-- HTTPS enforced in production (Vercel and Render both terminate TLS at their edge by default). The backend itself does **not** add its own `http→https` redirect — that's handled entirely by the hosting platforms' TLS termination, not backend middleware.
-- Security headers actually implemented via middleware (`backend/app/main.py`): `Strict-Transport-Security` (production only), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (admin panel should never be iframed), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation all disabled). Frontend headers (`frontend/next.config.mjs`) mirror the HSTS/X-Frame-Options/Permissions-Policy set. **No `Content-Security-Policy` is set on either side** — deliberately deferred, since the frontend's public components rely heavily on inline `style={{...}}`, which a CSP without `unsafe-inline` style-src would break sitewide. Revisit if those are ever migrated to CSS classes.
+- HTTPS enforced in production (Vercel and Render both terminate TLS at their edge). The backend does not add its own `http→https` redirect — TLS termination is handled entirely by the hosting platforms.
+- Security headers via middleware (`backend/app/main.py`): `Strict-Transport-Security` (production only), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (admin panel should never be iframed), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation disabled). Frontend headers (`frontend/next.config.mjs`) mirror the HSTS/X-Frame-Options/Permissions-Policy set. No `Content-Security-Policy` on either side — deferred because the frontend's public components rely on inline `style={{...}}`, which a CSP without `unsafe-inline` style-src would break. Revisit if those are migrated to CSS classes.
 
 ## Error handling
 
 - Unhandled exceptions return a generic `500` with a request-id the owner could ask about; full stack traces logged server-side only, never returned to the client (prevents leaking internals like DB structure or file paths).
 - 401 vs 403 used correctly (401 = not authenticated at all, 403 = authenticated but not authorized) so the frontend can distinguish "log in again" from "you can't do that."
 
-## What's explicitly out of scope for v1 (and why that's OK)
+## Out of scope
 
-- Multi-factor auth — single admin, JWT + strong password + rate-limited login is a reasonable baseline for a personal portfolio CMS; documented here as a natural future addition if desired, not silently forgotten.
-- WAF/DDoS-specific infra — relies on the hosting platforms' baseline protections (Vercel/Render edge) at this traffic scale.
-- Automated dependency vulnerability scanning — recommended to enable via GitHub's built-in Dependabot alerts on the repo once pushed (zero-config, worth turning on immediately, not something this build needs to hand-roll).
+- Multi-factor auth — single admin account, JWT + strong password + rate-limited login. A candidate future addition, not currently implemented.
+- WAF/DDoS-specific infrastructure — relies on Vercel's and Render's baseline edge protections at this traffic scale.
+- Automated dependency vulnerability scanning — GitHub's Dependabot alerts can be enabled on the repo directly (zero-config) instead of building a custom check.

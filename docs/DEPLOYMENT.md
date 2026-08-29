@@ -51,7 +51,7 @@ No secret ever ships in frontend env vars beyond the public API base URL — all
 - Vercel: `NEXT_PUBLIC_API_URL=https://minahilkamran-portfolio.onrender.com/api/v1`, `NEXT_PUBLIC_SITE_URL=https://frontend-seven-gamma-62.vercel.app`.
 - These are duplicated by hand into each dashboard — `backend/.env` (local) is not read by Render. If a secret is rotated, update it in both places.
 
-## Deploy steps (first-time — already done, kept for reference / redoing from scratch)
+## Deploy steps (first-time setup)
 
 1. Push repo to GitHub (private repo recommended while content/branding is still a placeholder).
 2. **Database**: Supabase project already exists and is already the live `DATABASE_URL` — nothing new to create here.
@@ -61,9 +61,9 @@ No secret ever ships in frontend env vars beyond the public API base URL — all
 6. Point custom domain (if any) at Vercel; set backend `CORS_ORIGINS` to match the final frontend domain.
 7. Smoke-test: load public site, log into `/admin`, create a test project, confirm it appears publicly, delete the test project.
 
-Two real gotchas hit during the actual first deploy, worth knowing if redoing this from scratch:
-- **Render**: if the build error is `failed to read dockerfile: open Dockerfile: no such file or directory`, the "Root Directory" field in the service's Settings wasn't actually saved as `backend` — set it explicitly, along with "Dockerfile Path" as `./Dockerfile`.
-- **Vercel**: env vars saved with Type "Secret" can't later be changed to "Config" (Vercel locks that after saving) — functionally harmless for `NEXT_PUBLIC_*` vars (the value still gets built into the bundle either way), but if you want to fix it cosmetically, delete the variable and re-add it fresh as Config rather than trying to edit the type in place.
+**Troubleshooting**:
+- Render build error `failed to read dockerfile: open Dockerfile: no such file or directory` — the service's "Root Directory" setting isn't set to `backend`. Set it explicitly, along with "Dockerfile Path" as `./Dockerfile`.
+- Vercel env vars saved with type "Secret" can't be changed to "Config" afterward (Vercel locks the type once saved). Harmless for `NEXT_PUBLIC_*` vars — the value still gets built into the bundle either way. To fix cosmetically, delete and re-add the variable as Config.
 
 ## Redeploying / rotating a secret later
 

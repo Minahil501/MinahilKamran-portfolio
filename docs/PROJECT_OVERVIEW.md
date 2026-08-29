@@ -58,7 +58,7 @@ Beyond the portfolio-as-content-site, the flagship interactive feature (`/fit-sc
 
 - Not a page-builder / drag-and-drop CMS — content is structured (typed fields per entity), not freeform blocks. This keeps the public design consistent and prevents the admin from accidentally breaking layout.
 - Not multi-tenant / multi-role (yet) — single admin user. The auth system is designed so roles could be added later without a rewrite.
-- Not fabricating content — every seeded value in this build is a clearly-labeled placeholder until the owner supplies real content via the admin panel.
+- Content is entered through the admin panel, not hard-coded — there's no page in the public site whose content can only be changed by editing source.
 
 ## Current status
 

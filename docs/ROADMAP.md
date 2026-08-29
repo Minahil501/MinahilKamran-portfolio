@@ -16,12 +16,10 @@ Legend: ☐ not started · ▶ in progress · ✅ done
 | 10 | Deployment config (env templates, Docker, CI docs, Vercel/Render setup docs) + handoff | ✅ |
 | 11 | RAG-powered Resume Tailor / Fit Scanner — pgvector search over Projects/Skills/Experience/Certifications, `BAAI/bge-small-en-v1.5` embeddings (auto-synced from the CMS), Groq-generated tailored summary + cover letter, per-category donut breakdown, resume view/download via Cloudinary | ✅ |
 | 12 | Mobile/tablet responsiveness pass (hamburger nav, read-more truncation, carousel/card overflow fixes) + graceful Groq rate-limit error handling | ✅ |
-| 13 | Production deploy readiness pass — rotated a leaked-placeholder JWT secret and a 4-digit admin password, hardened the RAG migration to self-provision pgvector, fixed `docker-compose.yml`, fixed 4 real bugs surfaced by running `npm run build` for the first time ever, added error/favicon/manifest/security-header basics | ✅ |
-| 14 | **Live deploy** — frontend on Vercel, backend on Render, both auto-deploying from GitHub on push to `main`; see **Live** in `docs/DEPLOYMENT.md` for URLs | ✅ |
+| 13 | Production hardening — secret rotation, pgvector migration fix, `docker-compose.yml` fix, production build fixes, error/favicon/manifest/security-header basics | ✅ |
+| 14 | Live deploy — frontend on Vercel, backend on Render, both auto-deploying from `main` | ✅ |
 
-**What "done" means here**: real, live-verified functionality — run against a real Supabase Postgres database (with pgvector enabled), a real Cloudinary account, and real Hugging Face / Groq API calls, not just written and cross-checked in isolation. Phase 9 has real animations (Framer Motion), a full responsive pass (mobile-first Tailwind breakpoints throughout, later hardened further in Phase 12), and a placeholder seed script (`backend/app/scripts/seed_placeholder_data.py`) whose output has since been replaced with the owner's real projects/skills/experience/certifications. Phase 10 has Dockerfile/docker-compose and full deployment docs (see `docs/DEPLOYMENT.md`); Phase 14 is the actual first deploy to a live production URL, done and verified end-to-end (login, RAG scan, and public site all confirmed working on the real deployment, not just locally).
-
-**Not built, not claimed as done**: CI (`.github/workflows/` doesn't exist — no automated lint/test gate on PRs), a `Content-Security-Policy` header on either frontend or backend (deliberately deferred, see `docs/SECURITY.md`), multi-admin/roles, a staging environment separate from production.
+**Not yet built**: CI (no `.github/workflows/`, no automated lint/test gate on PRs), a `Content-Security-Policy` header (see `docs/SECURITY.md`), multi-admin/roles, a staging environment separate from production.
 
 ## Notes on sequencing
 
@@ -39,6 +37,6 @@ Backend (2→4) is built before frontend pages (6→7) so the admin/public UI ha
 - **Phase 9**: placeholder content populated across all sections so the site is demo-able top to bottom; Lighthouse pass on performance/accessibility/SEO; verified responsive at mobile/tablet/desktop breakpoints; reduced-motion respected.
 - **Phase 10**: deployment docs are followable step-by-step to a live URL; `.env.example` complete; final walkthrough confirms the "add a project in admin → it appears publicly" loop works in production.
 
-## What happens after this build
+## Ongoing maintenance
 
-The owner supplies real content (bio, real projects, real certificates, resume, brand colors/references) and either enters it via the admin panel directly or hands it to Claude in a follow-up session to bulk-enter via the API/admin. Design tokens in `DESIGN_SYSTEM.md` get swapped for real brand colors once references are provided, without needing to touch component logic (tokens are centralized).
+Real content (projects, bio, certifications, resume) is entered via the admin panel, not by editing code. Brand colors and design tokens live in `DESIGN_SYSTEM.md` and are centralized, so visual changes don't require touching component logic.
