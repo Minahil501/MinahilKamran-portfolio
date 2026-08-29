@@ -132,9 +132,32 @@ export function Hero({
           {about.short_intro ||
             "Placeholder introduction — set this from the admin panel under About & Hero."}
         </motion.p>
+
+        {/* Mobile-only: the icons below are absolutely pinned to the bottom
+            of the section for larger screens, where there's headroom below
+            the intro text. On short/narrow viewports that intro paragraph
+            can wrap tall enough to collide with that fixed position, so
+            below sm this row renders in normal flow instead. */}
+        <div className="mt-6 flex items-center gap-5 sm:hidden">
+          {socialLinks.map((link) => {
+            const Icon = SOCIAL_ICONS[link.platform] ?? Github;
+            return (
+              <a
+                key={link.id}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label={link.label ?? link.platform}
+                className="text-text-secondary transition-colors hover:text-accent focus-ring"
+              >
+                <Icon size={18} />
+              </a>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-8 z-10">
+      <div className="pointer-events-none absolute inset-x-0 bottom-8 z-10 hidden sm:block">
         <div className="container-content flex justify-end">
           <div className="pointer-events-auto flex flex-col items-center gap-5">
             {socialLinks.map((link) => {
