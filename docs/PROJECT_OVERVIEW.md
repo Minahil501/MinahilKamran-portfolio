@@ -45,8 +45,8 @@ The homepage is structured to walk a visitor through that arc quickly (Hero → 
 | RAG / retrieval | **pgvector cosine search + `BAAI/bge-small-en-v1.5`** (Hugging Face Inference) | Retrieval-tuned, asymmetric embedding model (distinct query vs. passage prompting) — content is embedded once per CMS write and re-searched per job-description query, no separate vector DB to run. |
 | LLM generation | **Groq (`qwen/qwen3.6-27b`)** | Fast, free-tier-friendly inference for the tailored summary + cover letter, grounded strictly in the retrieved matches — never given free rein to invent claims. |
 | Media storage | **Cloudinary (free tier)** | No-cost image/PDF hosting with built-in transformations/optimization (resize, format conversion), avoids storing binaries in Postgres or paying for S3 out of the gate. |
-| Frontend hosting | **Vercel** (planned) | Native Next.js support, previews, edge caching, generous free tier. |
-| Backend + DB hosting | **Railway/Render (backend) + Supabase (DB)** (planned) | One-click container hosting for FastAPI, generous free/hobby tier, simple env var management. |
+| Frontend hosting | **Vercel** — live | Native Next.js support, previews, edge caching, generous free tier. |
+| Backend + DB hosting | **Render (backend) + Supabase (DB)** — live | Render, not Railway (which dropped its free tier) — see `DEPLOYMENT.md` for the live URLs and full reasoning. |
 
 See `ARCHITECTURE.md` for how these fit together, `DATABASE.md` for the schema, and `DEPLOYMENT.md` for environment-by-environment setup.
 

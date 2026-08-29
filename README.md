@@ -2,6 +2,14 @@
 
 A premium, database-driven personal portfolio and private admin CMS for a Computer Science / AI-ML professional — with a real Retrieval-Augmented Generation feature at its center: paste a job description and get back the owner's most relevant real projects, skills, experience, and certifications (via pgvector cosine search), plus a tailored summary and cover letter generated from that retrieved context by Groq. See `/docs` for full architecture, schema, API, design system, and roadmap documentation — start with `docs/PROJECT_OVERVIEW.md`.
 
+## 🟢 Live
+
+- **Site**: https://frontend-seven-gamma-62.vercel.app/
+- **API**: https://minahilkamran-portfolio.onrender.com/api/v1
+- Deployed entirely on free tiers — Vercel (frontend), Render (backend), Supabase (Postgres+pgvector), Cloudinary (media), Groq + Hugging Face (RAG). Zero cost.
+- **Heads up**: Render's free tier spins down after 15 min of no traffic. The first request after a quiet spell takes 30-60s to wake it back up — normal, not a bug.
+- Both Vercel and Render auto-deploy on every push to `main` on GitHub — no manual redeploy step needed for future changes.
+
 ## Structure
 
 ```
@@ -19,7 +27,7 @@ A premium, database-driven personal portfolio and private admin CMS for a Comput
 - [Design System](docs/DESIGN_SYSTEM.md) — tokens, typography, motion, components
 - [Content Model](docs/CONTENT_MODEL.md) — Featured/Supporting/Archive hierarchy, taxonomy
 - [Admin CMS](docs/ADMIN_CMS.md) — admin IA, CRUD pattern, media library
-- [Deployment](docs/DEPLOYMENT.md) — Vercel + Railway/Render setup
+- [Deployment](docs/DEPLOYMENT.md) — Vercel + Render setup (live — see URLs above)
 - [Security](docs/SECURITY.md) — auth, authorization, rate limiting
 - [Roadmap](docs/ROADMAP.md) — phase-by-phase build plan and status
 - [One-Pager (PDF)](docs/PROJECT_ONE_PAGER.pdf) — description, features, architecture, and tech stack on a single page
@@ -77,6 +85,18 @@ A full security/readiness pass has been done — see `docs/DEPLOYMENT.md` for th
 - **Added**: `app/error.tsx`, static `icon.svg`/`apple-icon.png`/`opengraph-image.png`, `app/manifest.ts`, a `loading.tsx` for the public route group, and stronger security headers (`Strict-Transport-Security`, `X-Frame-Options`, `Permissions-Policy`) in `next.config.mjs`. No strict CSP yet — the codebase relies heavily on inline `style={{...}}` throughout public components, which a CSP without `unsafe-inline` style-src would break.
 - **Known, accepted**: Groq's free tier caps at 200K tokens/day — real usage will hit it; the API now fails gracefully with a clear rate-limit message instead of a bare 500 (see `app/rag/clients.py`), but there's no fallback provider.
 
+## Resuming work later
+
+If you're picking this project back up after time away (you, or a future Claude session), here's the state of things and how to get back into it:
+
+- **The site is live** at the URLs above — check those first before assuming anything's broken locally.
+- **Local dev and production are separate.** Editing code and running `npm run dev` / `uvicorn --reload` locally does *not* touch the live site — you need to `git push` to `main` for Vercel/Render to pick up changes (both auto-deploy on push).
+- **Where credentials live**: `backend/.env` (gitignored, local only) has the real Supabase/Cloudinary/Groq/HF/JWT values. The *same* values are duplicated into the Render dashboard's Environment tab (Render doesn't read your local `.env` — it needs its own copy set there). If you rotate any secret, update it in **both** places.
+- **The database is shared** between local dev and production — both point at the same Supabase project. There's no separate "staging" DB. Be mindful when testing locally that you're touching the same live content shown on the deployed site (this is a deliberate simplicity trade-off at solo-portfolio scale, not an oversight).
+- **Admin login**: `minahilkamran56@gmail.com` + the password generated during the deploy pass (saved outside this repo — check your password manager, not `.env`, since it was rotated to a random string and only shown once in chat).
+- **If a build starts failing that wasn't failing before**: check `frontend/scripts/check-env.mjs` output first — it's usually a missing/renamed env var in Vercel's or Render's dashboard, not an actual code bug.
+- **`docs/DEPLOYMENT.md`** has the full platform-by-platform reference (env var lists, CORS setup, etc.) if you need to redo any of this from scratch (e.g., migrating off Render's free tier, adding a custom domain).
+
 ## A note on verification
 
-This has since moved well past the sandboxed, never-installed state it started in: the backend runs against a real Supabase Postgres instance with pgvector enabled, media is served from a real Cloudinary account, embeddings are generated via a real Hugging Face Inference call, and summaries/cover letters are generated via a real Groq call — all exercised repeatedly, including edge cases like Groq's daily token quota being hit (handled gracefully, see `app/rag/clients.py`) and a DNS-hijacking issue on the dev network (unrelated to the code, fixed at the OS network-settings level). The frontend production build (`npm run build`) has also now actually been run and passes clean. Not yet deployed to a public production URL — that first deploy is still on you, following `docs/DEPLOYMENT.md`.
+This has since moved well past the sandboxed, never-installed state it started in: the backend runs against a real Supabase Postgres instance with pgvector enabled, media is served from a real Cloudinary account, embeddings are generated via a real Hugging Face Inference call, and summaries/cover letters are generated via a real Groq call — all exercised repeatedly, including edge cases like Groq's daily token quota being hit (handled gracefully, see `app/rag/clients.py`) and a DNS-hijacking issue on the dev network (unrelated to the code, fixed at the OS network-settings level). The frontend production build (`npm run build`) has also now actually been run and passes clean. It's deployed to a real public URL (see **Live** above) — login, the RAG-powered Fit Scanner, and the admin CMS have all been verified working end-to-end on the actual production deployment, not just locally.

@@ -5,7 +5,7 @@
 ```
 ┌─────────────────────────┐        HTTPS/JSON        ┌──────────────────────────┐
 │   Next.js Frontend       │ ───────────────────────▶ │   FastAPI Backend         │
-│   (Vercel)                │ ◀─────────────────────── │   (Railway/Render)        │
+│   (Vercel)                │ ◀─────────────────────── │   (Render)                │
 │                            │                          │                            │
 │   - Public site (SSR/ISR) │                          │   - /api/v1/* REST API    │
 │   - /admin SPA-ish panel  │                          │   - JWT auth              │
@@ -16,7 +16,7 @@
                                               ▼                                              ▼
                                    ┌─────────────────────┐                     ┌─────────────────────┐
                                    │  PostgreSQL           │                     │  Cloudinary           │
-                                   │  (Railway/Render)     │                     │  (media/assets)       │
+                                   │  (Supabase)           │                     │  (media/assets)       │
                                    └─────────────────────┘                     └─────────────────────┘
 ```
 
@@ -139,7 +139,7 @@ Uploads go **browser → Cloudinary directly** using short-lived signed upload p
 ## Deployment topology
 
 - **Frontend**: Vercel project pointed at `/frontend`, env vars for `NEXT_PUBLIC_API_URL`.
-- **Backend**: Railway or Render service pointed at `/backend` (Dockerfile), env vars for `DATABASE_URL`, `JWT_SECRET`, `CLOUDINARY_*`, `CORS_ORIGINS`.
+- **Backend**: Render service pointed at `/backend` (Dockerfile), env vars for `DATABASE_URL`, `JWT_SECRET_KEY`, `CLOUDINARY_*`, `CORS_ORIGINS`. Live at https://minahilkamran-portfolio.onrender.com — see `docs/DEPLOYMENT.md`.
 - **Database**: managed Postgres instance on the same platform as the backend (co-located for latency).
 - See `DEPLOYMENT.md` for full environment variable list and step-by-step setup.
 

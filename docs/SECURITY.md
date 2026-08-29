@@ -36,13 +36,13 @@ The frontend hiding `/admin` is **not** security. Every guarantee below is enfor
 
 ## Secrets
 
-- All secrets (`JWT_SECRET_KEY`, `DATABASE_URL`, `CLOUDINARY_API_SECRET`) live in platform env vars (Railway/Vercel dashboards) and local `.env` (gitignored) — never committed, never in frontend bundles. `.env.example` documents required keys with placeholder values only.
-- `JWT_SECRET_KEY` generated with a cryptographically random 64+ character value, rotated by redeploying with a new value (invalidates all sessions, acceptable for a single-admin system if ever needed).
+- All secrets (`JWT_SECRET_KEY`, `DATABASE_URL`, `CLOUDINARY_API_SECRET`) live in platform env vars (Render/Vercel dashboards) and local `.env` (gitignored) — never committed, never in frontend bundles. `.env.example` documents required keys with placeholder values only. The two copies (dashboard + local `.env`) are updated by hand and can drift — see `docs/DEPLOYMENT.md#redeploying--rotating-a-secret-later`.
+- `JWT_SECRET_KEY` generated with a cryptographically random 64+ character value, rotated by redeploying with a new value (invalidates all sessions, acceptable for a single-admin system if ever needed). It was in fact found still set to its `.env.example` placeholder text at one point during this project's life and rotated — worth a periodic check that it hasn't regressed.
 
 ## Transport & headers
 
-- HTTPS enforced in production (Vercel/Railway both terminate TLS by default; backend additionally redirects `http→https` if reached directly).
-- Security headers via middleware: `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (admin panel should never be iframed), `Referrer-Policy: strict-origin-when-cross-origin`, a reasonably strict `Content-Security-Policy` scoped to self + Cloudinary + necessary CDN origins.
+- HTTPS enforced in production (Vercel and Render both terminate TLS at their edge by default). The backend itself does **not** add its own `http→https` redirect — that's handled entirely by the hosting platforms' TLS termination, not backend middleware.
+- Security headers actually implemented via middleware (`backend/app/main.py`): `Strict-Transport-Security` (production only), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` (admin panel should never be iframed), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera/mic/geolocation all disabled). Frontend headers (`frontend/next.config.mjs`) mirror the HSTS/X-Frame-Options/Permissions-Policy set. **No `Content-Security-Policy` is set on either side** — deliberately deferred, since the frontend's public components rely heavily on inline `style={{...}}`, which a CSP without `unsafe-inline` style-src would break sitewide. Revisit if those are ever migrated to CSS classes.
 
 ## Error handling
 
@@ -52,5 +52,5 @@ The frontend hiding `/admin` is **not** security. Every guarantee below is enfor
 ## What's explicitly out of scope for v1 (and why that's OK)
 
 - Multi-factor auth — single admin, JWT + strong password + rate-limited login is a reasonable baseline for a personal portfolio CMS; documented here as a natural future addition if desired, not silently forgotten.
-- WAF/DDoS-specific infra — relies on the hosting platforms' baseline protections (Vercel/Railway edge) at this traffic scale.
+- WAF/DDoS-specific infra — relies on the hosting platforms' baseline protections (Vercel/Render edge) at this traffic scale.
 - Automated dependency vulnerability scanning — recommended to enable via GitHub's built-in Dependabot alerts on the repo once pushed (zero-config, worth turning on immediately, not something this build needs to hand-roll).

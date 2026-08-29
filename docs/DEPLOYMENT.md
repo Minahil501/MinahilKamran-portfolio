@@ -1,5 +1,12 @@
 # Deployment
 
+## Live
+
+- **Frontend**: https://frontend-seven-gamma-62.vercel.app/
+- **Backend**: https://minahilkamran-portfolio.onrender.com/api/v1
+- **Repo**: https://github.com/Minahil501/MinahilKamran-portfolio (private)
+- Both Vercel and Render auto-deploy on every push to `main`. There is no staging environment — local dev and production share the same Supabase database.
+
 ## Topology
 
 | Component | Platform | Notes |
@@ -39,7 +46,12 @@ NEXT_PUBLIC_SITE_URL=https://yourdomain.com
 
 No secret ever ships in frontend env vars beyond the public API base URL — all `NEXT_PUBLIC_*` vars are, by Next.js design, exposed to the browser, so nothing sensitive is prefixed that way (see `SECURITY.md`).
 
-## Deploy steps (first-time)
+**Current live values** (as actually configured, for reference — see **Live** above for the URLs):
+- Render: all backend vars above are set, `CORS_ORIGINS=https://frontend-seven-gamma-62.vercel.app,http://localhost:3000`, `ENVIRONMENT=production`.
+- Vercel: `NEXT_PUBLIC_API_URL=https://minahilkamran-portfolio.onrender.com/api/v1`, `NEXT_PUBLIC_SITE_URL=https://frontend-seven-gamma-62.vercel.app`.
+- These are duplicated by hand into each dashboard — `backend/.env` (local) is not read by Render. If a secret is rotated, update it in both places.
+
+## Deploy steps (first-time — already done, kept for reference / redoing from scratch)
 
 1. Push repo to GitHub (private repo recommended while content/branding is still a placeholder).
 2. **Database**: Supabase project already exists and is already the live `DATABASE_URL` — nothing new to create here.
@@ -49,12 +61,19 @@ No secret ever ships in frontend env vars beyond the public API base URL — all
 6. Point custom domain (if any) at Vercel; set backend `CORS_ORIGINS` to match the final frontend domain.
 7. Smoke-test: load public site, log into `/admin`, create a test project, confirm it appears publicly, delete the test project.
 
+Two real gotchas hit during the actual first deploy, worth knowing if redoing this from scratch:
+- **Render**: if the build error is `failed to read dockerfile: open Dockerfile: no such file or directory`, the "Root Directory" field in the service's Settings wasn't actually saved as `backend` — set it explicitly, along with "Dockerfile Path" as `./Dockerfile`.
+- **Vercel**: env vars saved with Type "Secret" can't later be changed to "Config" (Vercel locks that after saving) — functionally harmless for `NEXT_PUBLIC_*` vars (the value still gets built into the bundle either way), but if you want to fix it cosmetically, delete the variable and re-add it fresh as Config rather than trying to edit the type in place.
+
+## Redeploying / rotating a secret later
+
+- **Code changes**: just `git push` to `main` — both Vercel and Render auto-deploy.
+- **Env var changes**: edit in the relevant dashboard (Render → Environment tab; Vercel → Settings → Environment Variables) and update the same value in local `backend/.env`/`frontend/.env.local` too so local dev stays in sync. Render auto-redeploys on env var save; Vercel needs a manual **Redeploy** from the Deployments tab after saving.
+- **If a production build starts failing that wasn't failing before**: check `frontend/scripts/check-env.mjs`'s output in the build log first — "Build aborted: missing required env var(s)" means an env var went missing or got renamed in Vercel's dashboard, not a code regression.
+
 ## CI/CD
 
-GitHub Actions (`.github/workflows/`):
-- `backend-ci.yml`: on PR — install deps, run `ruff`/lint, run `pytest`, run `alembic upgrade head` against a throwaway test DB to catch broken migrations.
-- `frontend-ci.yml`: on PR — install deps, `tsc --noEmit`, `next lint`, `next build` (catches type/build errors before merge).
-Deploys themselves are handled by Vercel's/Render's native GitHub integration (push-to-deploy), not a custom Actions deploy step, to keep this simple at solo-project scale.
+Not built. `.github/workflows/` doesn't exist in this repo — there's no automated lint/test/type-check gate on PRs. Deploys themselves are handled entirely by Vercel's/Render's native GitHub integration (push-to-`main`-triggers-deploy), which is live and working, but there's no pre-merge CI safety net yet. Worth adding (`backend-ci.yml`: ruff/pytest/alembic-dry-run; `frontend-ci.yml`: tsc/lint/build) if this repo starts taking PRs from anyone other than direct pushes to `main`.
 
 ## Scaling headroom (not built now, noted for later)
 If traffic/content grows significantly: add a CDN/edge cache in front of public GET endpoints, move `/api/v1/stats` to a scheduled cache refresh instead of in-memory TTL, and consider read replicas — none of this is needed at initial portfolio scale and is intentionally deferred per "don't over-engineer" (§39).
