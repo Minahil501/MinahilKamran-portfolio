@@ -127,11 +127,17 @@ export function Hero({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 1.0, ease: EASE }}
-          className="max-w-sm text-sm leading-relaxed text-text-secondary"
+          className="max-w-sm truncate text-sm leading-relaxed text-text-secondary sm:overflow-visible sm:text-clip sm:whitespace-normal"
         >
           {about.short_intro ||
             "Placeholder introduction — set this from the admin panel under About & Hero."}
         </motion.p>
+        <Link
+          href="/about"
+          className="mt-1.5 font-mono text-xs uppercase tracking-wider text-accent hover:text-accent-hover sm:hidden"
+        >
+          Read more
+        </Link>
 
         {/* Mobile-only: the icons below are absolutely pinned to the bottom
             of the section for larger screens, where there's headroom below

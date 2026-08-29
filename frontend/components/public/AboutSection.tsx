@@ -288,13 +288,34 @@ export function AboutSection({
                   eyebrow="About"
                   title="A bit about my journey"
                 />
-                <MarkdownContent
-                  className="max-w-2xl text-sm text-text-secondary"
-                  content={
+                {(() => {
+                  const bioText =
                     about.bio_markdown ||
-                    "This is where your story lives: how you got into Computer Science, what pulled you toward AI/ML and research, and where you're headed next."
-                  }
-                />
+                    "This is where your story lives: how you got into Computer Science, what pulled you toward AI/ML and research, and where you're headed next.";
+                  const bioParagraphs = bioText.split(/\n\s*\n/);
+                  const bioPreview = bioParagraphs.slice(0, 3).join("\n\n");
+                  const bioIsLong = bioParagraphs.length > 3;
+                  return (
+                    <>
+                      {/* Mobile: a 3-paragraph preview with a "Read more" out
+                          to the full /about page — the full bio can run long
+                          enough that it dominates the whole screen here. */}
+                      <div className="max-w-2xl sm:hidden">
+                        <MarkdownContent className="text-sm text-text-secondary" content={bioPreview} />
+                        {bioIsLong && (
+                          <Link
+                            href="/about"
+                            onClick={(e) => e.stopPropagation()}
+                            className="mt-3 inline-block font-mono text-xs uppercase tracking-wider text-accent hover:text-accent-hover"
+                          >
+                            Read more
+                          </Link>
+                        )}
+                      </div>
+                      <MarkdownContent className="hidden max-w-2xl text-sm text-text-secondary sm:block" content={bioText} />
+                    </>
+                  );
+                })()}
 
                 {certifierBrands.length > 0 && (
                   <div className="about-marquee w-full max-w-xl">
