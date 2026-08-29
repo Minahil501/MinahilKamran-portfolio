@@ -282,7 +282,7 @@ export function AboutSection({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -20 }}
                 transition={{ duration: 0.5, ease: EASE }}
-                className="flex flex-col items-center gap-6 text-center"
+                className="flex flex-col items-center gap-3 text-center"
               >
                 <SectionHeader
                   eyebrow="About"

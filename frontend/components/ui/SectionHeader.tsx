@@ -10,7 +10,7 @@ interface SectionHeaderProps {
 
 export function SectionHeader({ eyebrow, title, description, align = "left", tight = false }: SectionHeaderProps) {
   return (
-    <div className={`${tight ? "mb-4" : "mb-10"} max-w-2xl ${align === "center" ? "mx-auto text-center" : ""}`}>
+    <div className={`${tight ? "mb-2" : "mb-10"} max-w-2xl ${align === "center" ? "mx-auto text-center" : ""}`}>
       {eyebrow && (
         <p className="mb-4 mt-10 font-mono text-sm font-medium uppercase tracking-[0.15em] text-accent">{eyebrow}</p>
       )}
