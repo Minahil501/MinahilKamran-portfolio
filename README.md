@@ -2,7 +2,7 @@
 
 A database-driven personal portfolio and admin CMS, with a Retrieval-Augmented Generation feature at its center: paste a job description and get back the most relevant projects, skills, experience, and certifications — matched by pgvector cosine similarity, then summarized into a tailored fit summary and cover letter by an LLM.
 
-**Live**: https://frontend-seven-gamma-62.vercel.app/
+**Live**: https://minahilkamran-portfolio.vercel.app/
 **API**: https://minahilkamran-portfolio.onrender.com/api/v1
 
 ## Features

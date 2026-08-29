@@ -2,7 +2,7 @@
 
 ## Live
 
-- **Frontend**: https://frontend-seven-gamma-62.vercel.app/
+- **Frontend**: https://minahilkamran-portfolio.vercel.app/
 - **Backend**: https://minahilkamran-portfolio.onrender.com/api/v1
 - **Repo**: https://github.com/Minahil501/MinahilKamran-portfolio (private)
 - Both Vercel and Render auto-deploy on every push to `main`. There is no staging environment — local dev and production share the same Supabase database.
@@ -47,8 +47,8 @@ NEXT_PUBLIC_SITE_URL=https://yourdomain.com
 No secret ever ships in frontend env vars beyond the public API base URL — all `NEXT_PUBLIC_*` vars are, by Next.js design, exposed to the browser, so nothing sensitive is prefixed that way (see `SECURITY.md`).
 
 **Current live values** (as actually configured, for reference — see **Live** above for the URLs):
-- Render: all backend vars above are set, `CORS_ORIGINS=https://frontend-seven-gamma-62.vercel.app,http://localhost:3000`, `ENVIRONMENT=production`.
-- Vercel: `NEXT_PUBLIC_API_URL=https://minahilkamran-portfolio.onrender.com/api/v1`, `NEXT_PUBLIC_SITE_URL=https://frontend-seven-gamma-62.vercel.app`.
+- Render: all backend vars above are set, `CORS_ORIGINS=https://minahilkamran-portfolio.vercel.app,http://localhost:3000`, `ENVIRONMENT=production`.
+- Vercel: `NEXT_PUBLIC_API_URL=https://minahilkamran-portfolio.onrender.com/api/v1`, `NEXT_PUBLIC_SITE_URL=https://minahilkamran-portfolio.vercel.app`.
 - These are duplicated by hand into each dashboard — `backend/.env` (local) is not read by Render. If a secret is rotated, update it in both places.
 
 ## Deploy steps (first-time setup)
