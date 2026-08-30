@@ -271,7 +271,7 @@ export function AboutSection({
         whileInView={{ opacity: 1, scale: 1, y: 0 }}
         viewport={{ once: true, margin: "-15% 0px" }}
         transition={{ duration: 0.9, ease: EASE }}
-        className="focus-ring relative flex h-[950px] max-h-[95vh] cursor-pointer items-center overflow-y-auto bg-bg"
+        className="focus-ring relative flex h-[950px] max-h-[100dvh] cursor-pointer items-center overflow-y-auto bg-bg"
       >
         <div className="container-content relative w-full py-16">
           <AnimatePresence mode="wait">

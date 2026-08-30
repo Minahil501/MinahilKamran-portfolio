@@ -44,7 +44,7 @@ export function Hero({
   socialLinks?: SocialLink[];
 }) {
   return (
-    <section id="hero-section" className="sticky top-0 z-0 h-screen overflow-hidden">
+    <section id="hero-section" className="sticky top-0 z-0 h-dvh overflow-hidden">
       {/* Signature hero background — a layered atmosphere: crossing fog
           glows (fogA/fogB), a panning grid mesh (meshpan), a perspective
           floor grid (gridrun), and falling rain streaks. Deliberate
@@ -92,7 +92,7 @@ export function Hero({
         <NavMenu resumeUrl={resumeUrl} />
       </div>
 
-      <div className="container-content flex min-h-[85vh] flex-col py-16">
+      <div className="container-content flex min-h-[85dvh] flex-col py-16">
         <div className="flex flex-1 flex-col items-center justify-center text-center">
           <motion.h1
             variants={nameContainer}
