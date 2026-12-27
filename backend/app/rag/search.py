@@ -1,5 +1,5 @@
 """pgvector similarity search over content_embeddings. Cosine distance, not
-L2 — sentence-transformers/all-MiniLM-L6-v2 (the embedding model this app
+L2 — BAAI/bge-small-en-v1.5 (the embedding model this app
 uses) is trained for and documented to work with cosine similarity.
 """
 from sqlalchemy import select

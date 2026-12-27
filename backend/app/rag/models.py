@@ -12,7 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 
-# BAAI/bge-small-en-v1.5 (the Hugging Face embedding model this project
+# BAAI/bge-small-en-v1.5 (the embedding model this project
 # uses) produces 384-dim vectors — not 1536 like OpenAI's models.
 EMBEDDING_DIM = 384
 

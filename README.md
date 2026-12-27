@@ -23,8 +23,8 @@ A database-driven personal portfolio and admin CMS, with a Retrieval-Augmented G
 | Frontend | Next.js 14 (App Router), TypeScript, Tailwind CSS, Framer Motion |
 | Backend | FastAPI, SQLAlchemy 2.0 (async), Alembic, Pydantic |
 | Database | PostgreSQL (Supabase) with the pgvector extension |
-| RAG | pgvector cosine search + `BAAI/bge-small-en-v1.5` (Hugging Face Inference) |
-| LLM | Groq (`qwen/qwen3.6-27b`) |
+| RAG | pgvector cosine search + `BAAI/bge-small-en-v1.5` (in-process via fastembed) |
+| LLM | Groq (`qwen/qwen3.8-27b`) |
 | Auth | JWT (access + refresh) + Argon2id |
 | Media | Cloudinary |
 | Hosting | Vercel (frontend) + Render (backend), both free tier |
@@ -58,7 +58,7 @@ A database-driven personal portfolio and admin CMS, with a Retrieval-Augmented G
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env            # DATABASE_URL, JWT_SECRET_KEY, Cloudinary keys, HF_TOKEN, GROQ_API_KEY, ADMIN_EMAIL/PASSWORD
+cp .env.example .env            # DATABASE_URL, JWT_SECRET_KEY, Cloudinary keys, GROQ_API_KEY, ADMIN_EMAIL/PASSWORD
 alembic upgrade head            # requires the pgvector extension enabled on the target database
 python -m app.scripts.create_admin
 python -m app.scripts.seed_placeholder_data   # optional — placeholder content for a demo-able site

@@ -41,16 +41,10 @@ class Settings(BaseSettings):
     admin_password: str = ""
     admin_full_name: str = "Admin"
 
-    # RAG (Resume Tailor) — Hugging Face Inference for embeddings (free tier,
-    # same pattern as StudyMate/SkillBridge); Groq for the generation step
-    # since HF's free tier no longer serves any chat/instruct model directly
-    # (their free hf-inference provider is embeddings/classification/etc.
-    # only now — every chat model requires a paid third-party provider).
-    # See app/rag/.
-    hf_token: str = ""
-    hf_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    # RAG (Resume Tailor) — Groq for generation. Embeddings run in-process and
+    # need no configuration. See app/rag/clients.py.
     groq_api_key: str = ""
-    groq_chat_model: str = "qwen/qwen3.6-27b"
+    groq_chat_model: str = "qwen/qwen3.8-27b"
 
     @property
     def cors_origin_list(self) -> list[str]:

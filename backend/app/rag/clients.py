@@ -1,32 +1,34 @@
-"""Thin async wrappers around the two external providers Resume Tailor
-uses — Hugging Face Inference for embeddings, Groq for the tailored summary.
-Both SDKs are sync, so calls run in a thread via asyncio.to_thread rather
-than blocking the event loop.
-
-Split across two providers because Hugging Face's free `hf-inference`
-provider no longer serves any chat/instruct model directly (checked its
-full catalog — embeddings/classification/etc. only); Groq's free tier does.
+"""Resume Tailor's two model calls: embeddings run in-process (fastembed/ONNX,
+no API key or quota), Groq writes the tailored summary. Both are sync, so
+calls run in a thread via asyncio.to_thread rather than blocking the event loop.
 """
 import asyncio
+import os
 import re
-import time
+import threading
 
 import groq
+from fastembed import TextEmbedding
 from groq import Groq
-from huggingface_hub import InferenceClient
 
 from app.core.config import settings
 from app.core.exceptions import AppError
 
-_hf_client: InferenceClient | None = None
+# Not configurable: every vector in content_embeddings came from this model, so
+# changing it means re-running the backfill. The Dockerfile pre-downloads it.
+EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
+
+_embedder: TextEmbedding | None = None
+_embedder_lock = threading.Lock()
 _groq_client: Groq | None = None
 
 
-def _hf() -> InferenceClient:
-    global _hf_client
-    if _hf_client is None:
-        _hf_client = InferenceClient(token=settings.hf_token)
-    return _hf_client
+def _get_embedder() -> TextEmbedding:
+    global _embedder
+    with _embedder_lock:  # concurrent first requests must not load it twice
+        if _embedder is None:
+            _embedder = TextEmbedding(EMBEDDING_MODEL, cache_dir=os.getenv("FASTEMBED_CACHE_PATH"), threads=1)
+        return _embedder
 
 
 def _groq() -> Groq:
@@ -46,25 +48,8 @@ _BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 async def embed_text(text: str, is_query: bool = False) -> list[float]:
     def _call() -> list[float]:
-        global _hf_client
         input_text = f"{_BGE_QUERY_PREFIX}{text}" if is_query else text
-        last_exc: Exception | None = None
-        for attempt in range(5):
-            try:
-                vector = _hf().feature_extraction(input_text, model=settings.hf_embedding_model)
-                return vector.tolist() if hasattr(vector, "tolist") else list(vector)
-            except Exception as exc:
-                # Seen in this environment: an intermittent egress-path TLS
-                # interception that presents a chain neither certifi nor the
-                # OS trust store accepts. It clears up within a few seconds,
-                # so back off and retry rather than failing the whole item —
-                # a bad handshake once also leaves the singleton client's
-                # pooled connection stuck, hence dropping it too.
-                last_exc = exc
-                _hf_client = None
-                if attempt < 4:
-                    time.sleep(2 * (attempt + 1))
-        raise last_exc
+        return next(iter(_get_embedder().embed([input_text]))).tolist()
 
     return await asyncio.to_thread(_call)
 
@@ -82,7 +67,7 @@ async def generate_summary(prompt: str) -> str:
             response = _groq().chat.completions.create(
                 model=settings.groq_chat_model,
                 messages=[{"role": "user", "content": prompt}],
-                # qwen/qwen3.6-27b is a reasoning model — without reasoning_format
+                # qwen/qwen3.8-27b is a reasoning model — without reasoning_format
                 # its <think> tokens leak into the visible content, and they
                 # still count against max_tokens even hidden. The response now
                 # also includes a multi-paragraph cover letter body alongside
